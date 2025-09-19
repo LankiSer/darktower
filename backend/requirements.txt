@@ -1,3 +1,4 @@
+uliweb-alembic
 fastapi
 uvicorn[standard]
 SQLAlchemy>=1.4
@@ -7,3 +8,8 @@ python-jose[cryptography]
 passlib[bcrypt]
 python-dotenv
 pydantic
+pydantic[email]
+pydantic-settings
+pydantic_settings
+pydantic[settings]
+python-multipart

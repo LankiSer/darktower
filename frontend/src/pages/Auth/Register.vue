@@ -13,37 +13,53 @@
       </label>
       <label class="form__label">Роль
         <select v-model="form.role" class="form__input">
-          <option value="warrior">Warrior</option>
-          <option value="mage">Mage</option>
-          <option value="rogue">Rogue</option>
-          <option value="ranger">Ranger</option>
+          <option value="warrior">Воин</option>
+          <option value="mage">Маг</option>
+          <option value="rogue">Разбойник</option>
+          <option value="ranger">Следопыт</option>
         </select>
       </label>
-      <button class="btn" type="submit">Зарегистрироваться</button>
+      <button class="btn" type="submit" :disabled="isLoading">
+        {{ isLoading ? 'Регистрация...' : 'Зарегистрироваться' }}
+      </button>
       <p v-if="error" class="error">{{ error }}</p>
     </form>
+    <p class="login-link">
+      Уже есть аккаунт? <router-link to="/login">Войти</router-link>
+    </p>
   </div>
 </template>
 
 <script>
-import axios from 'axios'
+import { useAuth } from '../../composables/useAuth'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
 export default {
-  data() {
-    return {
-      form: { username: '', email: '', password: '', role: 'warrior' },
-      error: ''
-    }
-  },
-  methods: {
-    async submit() {
-      try {
-        this.error = ''
-        const res = await axios.post(import.meta.env.VITE_API_BASE + '/auth/register', this.form)
-        // on success redirect to login
-        this.$router.push('/login')
-      } catch (e) {
-        this.error = e?.response?.data?.detail || 'Ошибка'
+  name: 'Register',
+  setup() {
+    const { register, isLoading, error, clearError } = useAuth()
+    const router = useRouter()
+    const form = ref({ 
+      username: '', 
+      email: '', 
+      password: '', 
+      role: 'warrior' 
+    })
+
+    const submit = async () => {
+      clearError()
+      const result = await register(form.value)
+      if (result.success) {
+        router.push('/login')
       }
+    }
+
+    return {
+      form,
+      submit,
+      isLoading,
+      error
     }
   }
 }
